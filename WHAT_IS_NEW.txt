@@ -1,0 +1,10 @@
+ALL-IN-ONE PACKAGE CONTENTS
+
+index.html             Main app code: robot face, chat UI, voice controls, optional camera reactions
+manifest.webmanifest   Installable web-app metadata
+sw.js                  Offline app-shell caching
+icon.svg               App icon
+INSTALLATION_GUIDE.txt Step-by-step update and troubleshooting guide
+WHAT_IS_NEW.txt        This file
+
+The previous separate starter, multilingual voice and camera ZIPs are superseded by this combined package.

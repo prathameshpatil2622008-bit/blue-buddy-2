@@ -1,0 +1,52 @@
+BLUE BUDDY — ALL-IN-ONE PACKAGE
+For Samsung Galaxy J7 Prime / Android 8.1
+
+WHAT IS INCLUDED
+- Original Blue Buddy animated face and local demo replies
+- Adaptive local reply style, with playful/funny examples
+- Multilingual voice-input selector (language availability depends on Android/browser speech services)
+- Male-sounding voice preference (only if a suitable installed voice is available)
+- Optional front-camera face-presence and broad expression-cue reactions
+- Camera is OFF until the user taps Start camera
+- Camera processing is performed in the browser; this app code does not save or upload camera images
+- PWA manifest and service worker for installable, cacheable web-app behaviour
+
+IMPORTANT LIMITATIONS
+- This is NOT yet connected to a real cloud AI model. It cannot answer every open-ended question.
+- It does not identify who you are. Face detection only looks for a face and broad visible cues.
+- Camera model files are downloaded from the internet on first use. Camera requires HTTPS and browser permission.
+- Speech recognition, available languages and male-sounding voices depend on the phone/browser and installed speech services.
+- Offline cache supports the app shell/basic features; it does not guarantee offline speech recognition or camera model availability.
+- On the J7 Prime, camera detection may be slow. Stop the camera if the phone heats up or becomes sluggish.
+
+BEFORE INSTALLING
+1. Keep a backup of the current GitHub repository files.
+2. This folder contains the latest combined app files. Upload these files to the ROOT of your existing public GitHub Pages repository, replacing files with the same names:
+   index.html
+   manifest.webmanifest
+   sw.js
+   icon.svg
+3. Do not upload passwords, API keys, private photos, or personal information.
+4. Commit the changes in GitHub.
+5. Wait for GitHub Pages to publish the update.
+6. On the J7 Prime, open the existing HTTPS GitHub Pages address in Chrome.
+7. Refresh. If the old version remains, close the Buddy tab/app and reopen it. Service-worker updates can take a little time.
+8. Test text chat, voice input, spoken reply, then camera separately.
+
+CAMERA PRIVACY
+- The camera starts only after the user taps Start camera and grants permission.
+- Tap Stop camera to stop it. Closing or hiding the page also stops the camera.
+- The current implementation performs face-cue analysis in the browser and does not intentionally store or upload camera frames.
+- Camera permission can also be revoked in Chrome site settings.
+
+GITHUB PAGES NOTE
+GitHub Pages on a public repository publishes the site publicly. Keep all source files free of secrets. Do not put API keys into index.html. A future real-AI connection must use a secure backend, not a key embedded in this public website.
+
+TROUBLESHOOTING
+- If camera does not start: confirm the URL begins with https://, allow camera permission, close other camera apps, reload, and try again.
+- If camera is slow: tap Stop camera and use Buddy without it.
+- If voice input is unavailable: check Android microphone permission and installed speech services; use text chat as fallback.
+- If the old app remains: close it fully, reopen the HTTPS site, and refresh after deployment finishes.
+
+SAFE USE
+Use camera reactions only when you choose. Do not point the camera at other people without their permission. Do not rely on expression detection to know how someone truly feels.

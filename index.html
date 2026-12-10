@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#050914">
+  <meta name="description" content="A friendly blue AI companion for your Samsung phone.">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <title>Blue Buddy</title>
+  <style>
+    :root { color-scheme: dark; --cyan:#55dfff; --blue:#398cff; --panel:#101a2c; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; background:radial-gradient(ellipse at 50% 32%,#10294c 0,#071222 48%,#030711 100%); color:#eaf7ff; font-family:system-ui,-apple-system,Segoe UI,sans-serif; display:flex; justify-content:center; }
+    main { width:min(100%,620px); min-height:100vh; padding:20px 18px 28px; display:flex; flex-direction:column; align-items:center; gap:16px; }
+    header { width:100%; display:flex; align-items:center; justify-content:space-between; gap:12px; }
+    h1 { font-size:1.1rem; margin:0; letter-spacing:.04em; }
+    .status { color:#9fc5df; font-size:.78rem; }
+    .face-wrap { width:min(88vw,430px); aspect-ratio:1.12/1; display:grid; place-items:center; position:relative; margin-top:8px; }
+    .face { width:100%; height:88%; border:1px solid #1b75b9; border-radius:48% 48% 43% 43%; background:linear-gradient(145deg,rgba(10,36,67,.95),rgba(3,10,24,.98)); box-shadow:0 0 25px #087fca66,inset 0 0 35px #0c8bd633,0 20px 55px #0009; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:34px; position:relative; }
+    .eyes { display:flex; align-items:center; justify-content:center; gap:clamp(28px,9vw,55px); width:100%; }
+    .eye { width:clamp(66px,20vw,104px); height:clamp(76px,23vw,116px); border-radius:48% 48% 43% 43%; background:linear-gradient(160deg,#a9f5ff,#35baff 52%,#1472ef); box-shadow:0 0 18px #44caff,0 0 48px #178aff99,inset 0 -8px 16px #0873cf; animation:look 7s ease-in-out infinite; transform-origin:center; }
+    .eye:nth-child(2) { animation-delay:.3s; }
+    .face.blink .eye { animation:blink .18s ease-in-out; }
+    .mouth { width:78px; height:18px; border-bottom:5px solid #55dfff; border-radius:0 0 60% 60%; filter:drop-shadow(0 0 8px #36caff); transition:all .2s ease; }
+    .face.talking .mouth { width:48px; height:35px; border:4px solid #55dfff; border-radius:50%; animation:talk .22s ease-in-out infinite alternate; }
+    .face.happy .mouth { width:94px; height:30px; border-bottom-width:7px; }
+    .face.thinking .eye { animation:think 1.2s ease-in-out infinite alternate; }
+    .glow { position:absolute; bottom:0; width:70%; height:14px; background:#26baff; filter:blur(25px); opacity:.5; }
+    @keyframes blink { 0%,100%{transform:scaleY(1)} 50%{transform:scaleY(.08)} }
+    @keyframes look { 0%,20%,100%{transform:translateX(0)} 35%,50%{transform:translateX(8px)} 65%,80%{transform:translateX(-7px)} }
+    @keyframes talk { from{transform:scaleY(.55)} to{transform:scaleY(1.15)} }
+    @keyframes think { from{transform:translateY(-4px)} to{transform:translateY(5px)} }
+    .bubble { width:100%; background:#0d1a2bdc; border:1px solid #1d4266; border-radius:18px; padding:14px 16px; min-height:76px; box-shadow:0 8px 30px #0005; }
+    .bubble strong { color:var(--cyan); font-size:.78rem; display:block; margin-bottom:5px; }
+    #reply { line-height:1.45; overflow-wrap:anywhere; }
+    .controls { width:100%; display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    button { border:1px solid #2478b7; border-radius:14px; padding:13px 12px; color:#eafaff; background:linear-gradient(180deg,#12345a,#0b1b31); font-weight:650; font-size:.94rem; }
+    button.primary { background:linear-gradient(135deg,#087fc0,#1758c6); border-color:#4bcfff; box-shadow:0 0 20px #148bce55; }
+    button:active { transform:scale(.98); }
+    .inputrow { width:100%; display:flex; gap:8px; }
+    input { min-width:0; flex:1; border-radius:12px; border:1px solid #245174; background:#081322; color:white; padding:13px; font-size:1rem; }
+    .settings { width:100%; background:#0c1728; border:1px solid #1c3d5e; border-radius:16px; padding:13px; }
+    .settings label { display:flex; align-items:center; gap:9px; margin:8px 0; font-size:.9rem; color:#c7deef; }
+    .settings input[type=checkbox] { width:18px; height:18px; accent-color:#20bfff; }
+    select { background:#071321; color:#eaf7ff; border:1px solid #245174; border-radius:8px; padding:7px; }
+    footer { margin-top:auto; color:#7192aa; font-size:.72rem; text-align:center; line-height:1.5; }
+    .small { font-size:.75rem; color:#91afc6; }
+    .camera-box { width:100%; background:#0c1728; border:1px solid #1c3d5e; border-radius:16px; padding:13px; }
+    .camera-preview { display:none; width:100%; max-height:220px; object-fit:cover; border-radius:12px; background:#02060d; transform:scaleX(-1); margin-top:10px; }
+    .camera-actions { display:flex; gap:8px; margin-top:10px; }
+    .camera-actions button { flex:1; }
+    .privacy-note { font-size:.74rem; color:#a9c6dc; line-height:1.45; margin-top:8px; }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <div><h1>BLUE BUDDY</h1><div class="status" id="net">Checking connection…</div></div>
+    <div class="status">J7 companion</div>
+  </header>
+
+  <div class="face-wrap" aria-label="Animated blue robot face">
+    <div class="face" id="face">
+      <div class="eyes"><div class="eye"></div><div class="eye"></div></div>
+      <div class="mouth" id="mouth"></div>
+    </div>
+    <div class="glow"></div>
+  </div>
+
+  <section class="bubble" aria-live="polite">
+    <strong>BLUE BUDDY SAYS</strong>
+    <div id="reply">Hey! I'm Blue Buddy. Tap Talk and say hello. I'm still learning, so be patient with my tiny digital brain!</div>
+  </section>
+
+  <div class="controls">
+    <button class="primary" id="talk">🎙 Talk</button>
+    <button id="joke">😄 Tell me a joke</button>
+    <button id="hello">👋 Say hello</button>
+    <button id="quiet">🔇 Stop speaking</button>
+  </div>
+
+  <div class="inputrow">
+    <input id="typed" type="text" placeholder="Or type a message…" autocomplete="off">
+    <button class="primary" id="send">Send</button>
+  </div>
+
+  <section class="camera-box">
+    <strong>👀 Buddy's camera reactions</strong>
+    <div class="small" id="cameraStatus">Camera is off. Buddy cannot see anything yet.</div>
+    <video id="cameraPreview" class="camera-preview" autoplay muted playsinline></video>
+    <div class="camera-actions">
+      <button class="primary" id="cameraStart">📷 Start camera</button>
+      <button id="cameraStop" disabled>Stop camera</button>
+    </div>
+    <div class="privacy-note">Camera starts only when you tap Start. Face analysis runs on this phone; no photos or video are saved or sent to a server. Stop it any time. This feature looks for a face and broad visible cues such as a smile; it does not identify who you are.</div>
+  </section>
+
+  <section class="settings">
+    <strong>Personality settings</strong>
+    <label><input type="checkbox" id="voiceOn" checked> Speak replies aloud</label>
+    <label><input type="checkbox" id="proactive"> Occasional friendly greetings (only while this page is open)</label>
+    <label>Voice input language
+      <select id="speechLang">
+        <option value="en-IN" selected>English (India)</option>
+        <option value="hi-IN">Hindi</option><option value="mr-IN">Marathi</option>
+        <option value="en-US">English (US)</option><option value="en-GB">English (UK)</option>
+        <option value="bn-IN">Bengali</option><option value="gu-IN">Gujarati</option>
+        <option value="ta-IN">Tamil</option><option value="te-IN">Telugu</option>
+        <option value="kn-IN">Kannada</option><option value="ml-IN">Malayalam</option>
+        <option value="pa-IN">Punjabi</option><option value="ur-PK">Urdu</option>
+        <option value="es-ES">Spanish</option><option value="fr-FR">French</option>
+        <option value="de-DE">German</option><option value="it-IT">Italian</option>
+        <option value="pt-BR">Portuguese</option><option value="ja-JP">Japanese</option>
+        <option value="ko-KR">Korean</option><option value="zh-CN">Chinese (Mandarin)</option>
+        <option value="ar-SA">Arabic</option><option value="ru-RU">Russian</option>
+      </select>
+    </label>
+    <label>Speaking voice
+      <select id="voiceStyle"><option value="male" selected>Male-sounding (preferred)</option><option value="natural">Most natural available</option></select>
+    </label>
+    <label>Greeting frequency
+      <select id="frequency">
+        <option value="60">About once an hour</option>
+        <option value="120" selected>About every 2 hours</option>
+        <option value="240">About every 4 hours</option>
+      </select>
+    </label>
+    <div class="small">Choose the language you will speak for microphone input. Spoken replies try to match the language of the reply and select a male-sounding voice when the phone/browser offers one. Language and voice availability varies by Android version and installed speech services.</div>
+  </section>
+
+  <footer>
+    Multilingual voice controls, adaptive local replies and optional on-device face reactions are enabled. Cloud AI is not connected yet.<br>
+    Keep the microphone off when you are not using Talk.
+  </footer>
+</main>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const face = $('face'), reply = $('reply');
+  const jokes = [
+    "Why did the computer go to the doctor? It had a virus. I hope it wasn't contagious!",
+    "I tried to make a belt out of watches. It was a waist of time.",
+    "I'm reading a book about anti-gravity. It's impossible to put down.",
+    "My favourite exercise is running… out of battery."
+  ];
+  const greetings = ["Hey! Good to see you again. What's the mission today?",
+    "Hello, human! My pixels are looking fabulous. What are we doing?",
+    "I'm here and fully charged emotionally. The phone battery is another story.",
+    "Well, well, look who's back. Ready for something interesting?"];
+  const offlineReplies = [
+    "That's interesting! My offline brain is small, but I'm listening.",
+    "I can help with simple commands while offline. For bigger questions, I'll need my online brain.",
+    "Hmm, let me think… My tiny local brain says we should investigate that together."
+  ];
+  let proactiveTimer = null;
+  let recognition = null;
+
+  function setMood(mood) {
+    face.classList.remove('happy','thinking','talking','blink');
+    if (mood) face.classList.add(mood);
+  }
+  function detectLanguage(text) {
+    if (/[\u0900-\u097F]/.test(text)) return 'hi-IN'; // Hindi/Marathi Devanagari
+    if (/[\u0980-\u09FF]/.test(text)) return 'bn-IN';
+    if (/[\u0A00-\u0A7F]/.test(text)) return 'pa-IN';
+    if (/[\u0A80-\u0AFF]/.test(text)) return 'gu-IN';
+    if (/[\u0B80-\u0BFF]/.test(text)) return 'ta-IN';
+    if (/[\u0C00-\u0C7F]/.test(text)) return 'te-IN';
+    if (/[\u0C80-\u0CFF]/.test(text)) return 'kn-IN';
+    if (/[\u0D00-\u0D7F]/.test(text)) return 'ml-IN';
+    if (/[\u0600-\u06FF]/.test(text)) return 'ur-PK';
+    if (/[\u3040-\u30FF]/.test(text)) return 'ja-JP';
+    if (/[\uAC00-\uD7AF]/.test(text)) return 'ko-KR';
+    if (/[\u4E00-\u9FFF]/.test(text)) return 'zh-CN';
+    if (/[\u0400-\u04FF]/.test(text)) return 'ru-RU';
+    return 'en-IN';
+  }
+  function say(text, mood='happy') {
+    reply.textContent = text;
+    setMood(mood);
+    if ($('voiceOn').checked && 'speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      const lang = detectLanguage(text);
+      u.lang = lang;
+      const voices = window.speechSynthesis.getVoices();
+      const matching = voices.filter(v => v.lang && (v.lang.toLowerCase().startsWith(lang.toLowerCase().slice(0,2))));
+      const maleHints = /male|man|david|mark|daniel|alex|google uk english male|microsoft.*male/i;
+      let chosen = matching.find(v => maleHints.test(v.name));
+      if ($('voiceStyle').value === 'natural' || !chosen) chosen = matching[0] || voices.find(v => v.lang && v.lang.toLowerCase().startsWith('en'));
+      if (chosen) u.voice = chosen;
+      u.rate = 0.96; u.pitch = 0.94;
+      u.onstart = () => face.classList.add('talking');
+      u.onend = () => { face.classList.remove('talking'); setMood(mood); };
+      window.speechSynthesis.speak(u);
+    }
+  }
+  function answer(raw) {
+    const t = raw.toLowerCase().trim();
+    if (!t) return;
+    if (/\b(hello|hi|hey|namaste)\b/.test(t)) return say(greetings[Math.floor(Math.random()*greetings.length)]);
+    if (t.includes('joke') || t.includes('funny')) return say(jokes[Math.floor(Math.random()*jokes.length)]);
+    if (t.includes('time')) return say("It's " + new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}) + ". Time flies when you're chatting with a phone.");
+    if (t.includes('date') || t.includes('day')) return say("Today is " + new Date().toLocaleDateString([], {weekday:'long',year:'numeric',month:'long',day:'numeric'}) + ".");
+    if (t.includes('your name') || t.includes('who are you')) return say("I'm Blue Buddy, your friendly little screen companion. No legs, no rent, just vibes.");
+    if (t.includes('how are you')) return say("Doing great! My pixels are sparkling and my circuits are behaving. How are you?");
+    if (t.includes('bye') || t.includes('goodbye')) return say("See you later! I'll be right here when you open me again.");
+    if (t.includes('thank')) return say("You're welcome! Compliments accepted in unlimited quantities.");
+    if (!navigator.onLine) return say(offlineReplies[Math.floor(Math.random()*offlineReplies.length)]);
+    return say("I heard you say: " + raw + ". My local demo brain can't answer everything yet. The online AI connection is the next build stage.");
+  }
+  $('hello').onclick = () => say(greetings[Math.floor(Math.random()*greetings.length)]);
+  $('joke').onclick = () => say(jokes[Math.floor(Math.random()*jokes.length)]);
+  $('send').onclick = () => { const v=$('typed').value; $('typed').value=''; answer(v); };
+  $('typed').addEventListener('keydown', e => { if(e.key==='Enter') $('send').click(); });
+  $('quiet').onclick = () => { if('speechSynthesis' in window) window.speechSynthesis.cancel(); face.classList.remove('talking'); };
+  $('talk').onclick = () => {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { say("This browser doesn't provide speech recognition here. You can type in the message box instead.", 'thinking'); return; }
+    try {
+      recognition = new SR();
+      recognition.lang = $('speechLang').value;
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+      recognition.onstart = () => say("I'm listening. Go ahead!", 'thinking');
+      recognition.onresult = e => answer(e.results[0][0].transcript);
+      recognition.onerror = () => say("I couldn't hear that clearly. Try again or type your message.", 'thinking');
+      recognition.start();
+    } catch(e) { say("Microphone recognition isn't available right now. Please type your message.", 'thinking'); }
+  };
+  function updateNet(){ $('net').textContent = navigator.onLine ? "● Internet available" : "● Offline mode"; }
+  window.addEventListener('online', updateNet); window.addEventListener('offline', updateNet); updateNet();
+  function scheduleProactive(){
+    if(proactiveTimer) clearInterval(proactiveTimer);
+    if(!$('proactive').checked) return;
+    const mins = Number($('frequency').value);
+    proactiveTimer = setInterval(() => {
+      if(document.visibilityState === 'visible' && !document.hidden) {
+        say(greetings[Math.floor(Math.random()*greetings.length)]);
+      }
+    }, mins*60*1000);
+  }
+  $('proactive').addEventListener('change', scheduleProactive);
+  $('frequency').addEventListener('change', scheduleProactive);
+  setInterval(() => { if(Math.random() < .22 && document.visibilityState==='visible') { face.classList.add('blink'); setTimeout(()=>face.classList.remove('blink'),180); } }, 3200);
+
+  // Optional on-device face reactions. Camera is never started without a tap.
+  let cameraStream = null, faceLandmarker = null, cameraLoop = null, lastReaction = '';
+  const cameraVideo = $('cameraPreview');
+  const cameraStatus = $('cameraStatus');
+  function cameraMessage(text) { cameraStatus.textContent = text; }
+  async function loadFaceDetector() {
+    if (faceLandmarker) return faceLandmarker;
+    cameraMessage('Loading the on-device face detector… first use needs internet.');
+    const vision = await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/+esm');
+    const files = await vision.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
+    faceLandmarker = await vision.FaceLandmarker.createFromOptions(files, {
+      baseOptions: { modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task', delegate: 'CPU' },
+      runningMode: 'VIDEO', numFaces: 1, outputFaceBlendshapes: true
+    });
+    return faceLandmarker;
+  }
+  function reactToFace(result) {
+    const hasFace = !!(result.faceLandmarks && result.faceLandmarks.length);
+    if (!hasFace) {
+      if (lastReaction !== 'away') { cameraMessage('I can’t see a face right now. I’ll keep watch only while the camera is on.'); lastReaction = 'away'; }
+      return;
+    }
+    const cats = result.faceBlendshapes && result.faceBlendshapes[0] && result.faceBlendshapes[0].categories || [];
+    const score = name => (cats.find(c => c.categoryName === name) || {}).score || 0;
+    const smile = (score('mouthSmileLeft') + score('mouthSmileRight')) / 2;
+    const jaw = score('jawOpen');
+    if (smile > 0.55 && lastReaction !== 'smile') {
+      lastReaction = 'smile'; cameraMessage('Face detected · smile detected');
+      say('Oho! Someone is smiling. I must be doing an excellent job. Obviously.', 'happy');
+    } else if (jaw > 0.58 && lastReaction !== 'open') {
+      lastReaction = 'open'; cameraMessage('Face detected · mouth movement detected');
+      say('Big yawn or big surprise? Either way, I’m listening.', 'thinking');
+    } else if (!lastReaction || lastReaction === 'away') {
+      lastReaction = 'face'; cameraMessage('Face detected. Hello, human!');
+      say('There you are! I was beginning to think I was talking to the wallpaper.', 'happy');
+    } else {
+      cameraMessage('Face detected · watching for a smile or expression change');
+      if (!lastReaction) lastReaction = 'face';
+    }
+  }
+  async function runCameraLoop() {
+    if (!cameraStream || !faceLandmarker) return;
+    if (cameraVideo.readyState >= 2) {
+      const result = faceLandmarker.detectForVideo(cameraVideo, performance.now());
+      reactToFace(result);
+    }
+    cameraLoop = requestAnimationFrame(runCameraLoop);
+  }
+  $('cameraStart').onclick = async () => {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      cameraMessage('Camera access is unavailable. Open Buddy using its HTTPS GitHub Pages address in Chrome.'); return;
+    }
+    $('cameraStart').disabled = true;
+    try {
+      cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 320 }, height: { ideal: 240 } }, audio: false });
+      cameraVideo.srcObject = cameraStream; cameraVideo.style.display = 'block';
+      await cameraVideo.play();
+      await loadFaceDetector();
+      $('cameraStop').disabled = false;
+      cameraMessage('Camera on · processing stays on this phone.');
+      lastReaction = '';
+      runCameraLoop();
+    } catch (err) {
+      cameraMessage(err && err.name === 'NotAllowedError' ? 'Camera permission was not granted. Allow camera access in Chrome settings to use reactions.' : 'Camera detector could not start. Check internet for its first-time download, then try again.');
+      if (cameraStream) cameraStream.getTracks().forEach(t => t.stop());
+      cameraStream = null; cameraVideo.srcObject = null; cameraVideo.style.display = 'none';
+      $('cameraStart').disabled = false; $('cameraStop').disabled = true;
+    }
+  };
+  $('cameraStop').onclick = () => {
+    if (cameraLoop) cancelAnimationFrame(cameraLoop);
+    cameraLoop = null;
+    if (cameraStream) cameraStream.getTracks().forEach(t => t.stop());
+    cameraStream = null; cameraVideo.srcObject = null; cameraVideo.style.display = 'none';
+    $('cameraStart').disabled = false; $('cameraStop').disabled = true;
+    lastReaction = ''; cameraMessage('Camera is off. Buddy cannot see anything.');
+    say('Camera off. Your privacy has returned to stealth mode.');
+  };
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && cameraStream) $('cameraStop').click();
+  });
+  window.addEventListener('pagehide', () => {
+    if (cameraLoop) cancelAnimationFrame(cameraLoop);
+    if (cameraStream) cameraStream.getTracks().forEach(t => t.stop());
+  });
+
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+  }
+})();
+</script>
+</body>
+</html>
